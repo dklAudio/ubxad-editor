@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UB-Xa D Editor by dklAudio: free editor for the Behringer UB-Xa D</title>
+<meta name="description" content="A free app and plugin (VST3 and Audio Unit) for the Behringer UB-Xa D on Mac. Both layers on screen, all 512 patches by name, a sound library on your computer and full backups.">
+<link rel="icon" href="assets/logo.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://dklaudio.github.io/ubxad-editor/">
+<meta property="og:site_name" content="dklAudio">
+<meta property="og:title" content="UB-Xa D Editor: free app and plugin for the Behringer UB-Xa D">
+<meta property="og:description" content="The whole panel on screen, the synth's sound right on the track, a sound library and full backups. Free for Mac.">
+<meta property="og:image" content="https://dklaudio.github.io/ubxad-editor/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="UB-Xa D Editor by dklAudio: a 3D render of the editor's panel">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://dklaudio.github.io/ubxad-editor/assets/og-image.jpg">
+<style>
+  /*
+    Links:
+      - .download href: the newest disk image on GitHub Releases (scripts/the release asset)
+      - .donate href:   https://ko-fi.com/dklaudio
+  */
+  :root {
+    --panel: #131418;
+    --panel-2: #1b1d22;
+    --ink: #efeee9;
+    --quiet: #a9a8a4;
+    --line: #343a45;
+    --led: #ff3830;
+    --led-dim: #3a0e0c;
+    --font: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--panel); color: var(--ink);
+    font: 17px/1.55 var(--font); -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+  /* Header */
+  header { border-bottom: 1px solid var(--line); }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 700; letter-spacing: .02em; }
+  .brand img { width: 34px; height: 34px; border-radius: 50%; }
+  nav a { margin-left: 22px; text-decoration: none; color: var(--quiet); font-size: 15px; }
+  nav a:hover { color: var(--ink); }
+
+  /* Hero */
+  .hero { position: relative; overflow: hidden; padding: 36px 0 24px;
+    background: radial-gradient(ellipse at 75% 40%, #3a1312 0%, transparent 60%); }
+  /* The whole photo, uncropped, under the headline. */
+  .hero-photo { display: block; width: min(1280px, 100%); height: auto; margin: 0 auto;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 90%, transparent 100%);
+            mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 90%, transparent 100%); }
+  .hero .wrap { position: relative; z-index: 1; }
+  .hero .wrap { display: grid; grid-template-columns: 1.15fr .85fr; gap: 56px; align-items: center; }
+  .led {
+    display: inline-block; font: 700 15px/1 "SF Mono", Menlo, monospace; letter-spacing: .18em;
+    color: var(--led); background: #0f0505; border: 1px solid #2c0f0e; border-radius: 4px;
+    padding: 8px 12px; text-shadow: 0 0 8px rgba(255,56,48,.7);
+  }
+  h1 { font-size: clamp(38px, 5.4vw, 62px); line-height: 1.04; margin: 22px 0 18px; letter-spacing: -.02em; }
+  h1 em { font-style: normal; color: var(--led); }
+  .lead { font-size: 20px; color: var(--quiet); max-width: 34em; margin: 0 0 32px; }
+  .ctas { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px; padding: 14px 24px; border-radius: 8px;
+    font-weight: 700; text-decoration: none; font-size: 17px; transition: transform .12s, background .12s;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .download { background: var(--ink); color: var(--panel); }
+  .download:hover { background: #fff; }
+  .donate { background: var(--led); color: #fff; box-shadow: 0 0 24px rgba(255,56,48,.35); }
+  .donate:hover { background: #ff5049; }
+  .meta { margin-top: 16px; font-size: 14px; color: var(--quiet); }
+  /* A wide player card: the upright video in the middle, a blurred still of it filling the sides. */
+  .player {
+    position: relative; justify-self: center; width: min(520px, 100%); aspect-ratio: 4 / 5; border-radius: 12px;
+    overflow: hidden; border: 1px solid var(--line); box-shadow: 0 30px 80px rgba(0,0,0,.6); background: #000;
+  }
+  .player::before {
+    content: ""; position: absolute; inset: -40px; background: url(assets/poster.jpg) center / cover;
+    filter: blur(36px) brightness(.45) saturate(1.2);
+  }
+  .player video { position: relative; width: 100%; height: 100%; object-fit: contain; display: block; }
+  .sound {
+    position: absolute; top: 16px; left: 50%; transform: translateX(-50%); z-index: 2;
+    display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border: 0; border-radius: 999px;
+    background: var(--led); color: #fff; font: 700 15px/1 var(--font); cursor: pointer;
+    box-shadow: 0 0 24px rgba(255,56,48,.5); animation: pulse 1.6s ease-in-out infinite;
+  }
+  .sound[hidden] { display: none; }
+  @keyframes pulse { 50% { box-shadow: 0 0 6px rgba(255,56,48,.2); } }
+  /* Sections */
+  section { padding: 84px 0; border-top: 1px solid var(--line); }
+  h2 { font-size: 34px; margin: 0 0 12px; letter-spacing: -.01em; }
+  .sub { color: var(--quiet); margin: 0 0 44px; max-width: 40em; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .card { background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 24px; }
+  .card h3 { margin: 0 0 8px; font-size: 18px; }
+  .card p { margin: 0; color: var(--quiet); font-size: 15.5px; }
+  .card.hot { border-color: #5a1d1a; background: linear-gradient(180deg, #2a1514 0%, var(--panel-2) 100%); }
+  .card.hot h3 { font-size: 20px; }
+  .card .k { font: 700 12px/1 "SF Mono", Menlo, monospace; color: var(--led); letter-spacing: .12em; margin-bottom: 14px; display: block; }
+
+  /* Screenshots */
+  .stage { margin: 0; }
+  .stage img { display: block; width: 100%; height: auto; aspect-ratio: 2000 / 835; border-radius: 10px;
+    border: 1px solid var(--line); box-shadow: 0 18px 40px rgba(0,0,0,.45); transition: opacity .18s; }
+  .stage img.fading { opacity: .35; }
+  .stage figcaption { color: var(--quiet); font-size: 15px; margin-top: 12px; min-height: 1.5em; }
+  .stage figcaption b { color: var(--ink); font-weight: 600; }
+
+  .thumbs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-top: 18px; }
+  .thumb { padding: 0; border: 0; background: none; cursor: pointer; color: var(--quiet); font: 600 13px/1.3 var(--font); text-align: left; }
+  .thumb img { display: block; width: 100%; height: auto; border-radius: 8px; border: 2px solid var(--line);
+    opacity: .6; transition: opacity .2s, border-color .2s, transform .2s; }
+  .thumb span { display: block; margin-top: 8px; }
+  .thumb:hover img { opacity: .9; transform: translateY(-2px); }
+  .thumb[aria-current="true"] img { opacity: 1; border-color: var(--led); }
+  .thumb[aria-current="true"] span { color: var(--ink); }
+
+  /* Install */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; counter-reset: s; }
+  .steps li { list-style: none; background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 24px; color: var(--quiet); font-size: 15.5px; }
+  .steps li::before { counter-increment: s; content: counter(s); display: block; font: 700 28px/1 var(--font); color: var(--ink); margin-bottom: 10px; }
+  .steps strong { color: var(--ink); }
+  .steps { padding: 0; margin: 0; }
+
+  /* Donate */
+  .support { text-align: center; background: radial-gradient(ellipse at 50% 0%, #2e1110 0%, transparent 65%); }
+  .support .sub { margin-left: auto; margin-right: auto; }
+  .heart { font-size: 40px; display: block; margin-bottom: 8px; }
+
+  footer { border-top: 1px solid var(--line); padding: 36px 0 48px; color: var(--quiet); font-size: 13px; }
+  footer .wrap { display: flex; gap: 24px; justify-content: space-between; flex-wrap: wrap; }
+
+  @media (max-width: 860px) {
+    .hero .wrap { grid-template-columns: 1fr; }
+    .grid, .steps { grid-template-columns: 1fr; }
+    .thumbs { grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    .thumb span { display: none; }
+    nav a:not(.nav-donate) { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="#"><img src="assets/logo.png" alt="">dklAudio</a>
+    <nav>
+      <a href="#features">Features</a>
+      <a href="#screenshots">Screenshots</a>
+      <a href="#install">Install</a>
+      <a class="nav-donate" href="#support">Donate</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="wrap">
+      <div>
+        <span class="led">UB-Xa D EDITOR · FREE</span>
+        <h1>The whole synth.<br><em>On your screen.</em></h1>
+        <p class="lead">A free app and plugin for the Behringer UB-Xa D, for Mac, as VST3 and Audio Unit. Both layers in front of you, the synth's sound coming back on the same track, and your sounds saved on your computer.</p>
+        <div class="ctas">
+          <a class="btn download" href="https://github.com/dklAudio/ubxad-editor/releases/latest/download/UB-Xa-D-Editor-Mac.dmg">Mac Silicon</a>
+          <a class="btn download" href="https://github.com/dklAudio/ubxad-editor/releases/latest/download/UB-Xa-D-Editor-Mac-Intel.zip">Mac Intel</a>
+          <a class="btn donate" href="https://ko-fi.com/dklaudio" target="_blank" rel="noopener">♥ Donate</a>
+        </div>
+        <p class="meta">Version 0.1.0 · App, VST3 and Audio Unit · macOS 14+, Apple silicon or Intel · <a href="assets/UB-Xa-D-Editor-Manual.pdf">User manual (PDF)</a></p>
+      </div>
+      <div class="player">
+        <button class="sound" id="sound" type="button" hidden>&#128266; Tap for sound</button>
+        <video id="ad" src="assets/ad.mp4" poster="assets/poster.jpg" autoplay playsinline controls preload="auto"></video>
+      </div>
+    </div>
+    <img class="hero-photo" src="assets/ubxad-render.jpg" alt="The editor's UB-Xa D panel, with its display showing a patch name" width="2400" height="1350">
+  </div>
+
+  <section id="features">
+    <div class="wrap">
+      <h2>Sound design in plain sight</h2>
+      <p class="sub">The UB-Xa D keeps much of its sound behind Shift and menus. The editor puts it on screen.</p>
+      <div class="grid">
+        <div class="card hot"><span class="k">AUDIO</span><h3>Plays like any instrument plugin</h3><p>The synth's sound comes back through the plugin, so you play and record the UB-Xa D right on its own track.</p></div>
+        <div class="card hot"><span class="k">LIBRARY</span><h3>A sound library on your Mac</h3><p>Save sounds to your computer, sorted into your own categories, beside the slots on the synth.</p></div>
+        <div class="card hot"><span class="k">BACKUP</span><h3>Back up everything</h3><p>Globals, current program, split and double, atrophy profiles and all 512 patches, saved in one go. Backing up only reads from the synth.</p></div>
+        <div class="card"><span class="k">PANEL</span><h3>The whole panel on screen</h3><p>Knobs and switches laid out like the synth, for both the Upper and Lower layers.</p></div>
+        <div class="card"><span class="k">SYNC</span><h3>Follows your synth</h3><p>Move a control and you hear it right away. Change preset on the synth and the editor follows.</p></div>
+        <div class="card"><span class="k">PRESETS</span><h3>All 512 patches, named</h3><p>Browse banks A to D, load, rename and save. Split and Double programs have their own lists.</p></div>
+        <div class="card"><span class="k">DEEP</span><h3>Past the front panel</h3><p>Mod matrix, Vintage profiles, arpeggiator and sequencer, voice pan, envelope mods and global settings.</p></div>
+        <div class="card"><span class="k">AUTOMATION</span><h3>Automate it in your DAW</h3><p>Both layers are exposed to the plugin as parameters you can automate.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="screenshots">
+    <div class="wrap">
+      <h2>See it</h2>
+      <p class="sub">The same editor in the app and in the plugin. Pick a picture below to see it here.</p>
+      <figure class="stage">
+        <img id="stage" src="assets/shots/main.jpg" alt="UB-Xa D Editor: The panel" width="2000" height="835">
+        <figcaption id="stage-caption"><b>The panel</b>: knobs and switches as on the synth, with every patch by name.</figcaption>
+      </figure>
+      <div class="thumbs">
+        <button class="thumb" type="button" data-full="assets/shots/main.jpg" data-caption="&lt;b&gt;The panel&lt;/b&gt;: knobs and switches as on the synth, with every patch by name." aria-current="true"><img src="assets/shots/main-small.jpg" alt="UB-Xa D Editor: The panel" loading="lazy" width="900" height="376"><span>The panel</span></button>
+        <button class="thumb" type="button" data-full="assets/shots/modmatrix.jpg" data-caption="&lt;b&gt;Mod matrix&lt;/b&gt;: eight buses, each with its source, destination and amount."><img src="assets/shots/modmatrix-small.jpg" alt="UB-Xa D Editor: Mod matrix" loading="lazy" width="900" height="376"><span>Mod matrix</span></button>
+        <button class="thumb" type="button" data-full="assets/shots/vintage.jpg" data-caption="&lt;b&gt;Vintage&lt;/b&gt;: the Vintage profile and its drift settings."><img src="assets/shots/vintage-small.jpg" alt="UB-Xa D Editor: Vintage" loading="lazy" width="900" height="376"><span>Vintage</span></button>
+        <button class="thumb" type="button" data-full="assets/shots/arpseq.jpg" data-caption="&lt;b&gt;Arp / Seq&lt;/b&gt;: arpeggiator and sequencer settings."><img src="assets/shots/arpseq-small.jpg" alt="UB-Xa D Editor: Arp / Seq" loading="lazy" width="900" height="376"><span>Arp / Seq</span></button>
+        <button class="thumb" type="button" data-full="assets/shots/voicepan.jpg" data-caption="&lt;b&gt;Voice / Pan&lt;/b&gt;: every voice on or off, with its place in the stereo field."><img src="assets/shots/voicepan-small.jpg" alt="UB-Xa D Editor: Voice / Pan" loading="lazy" width="900" height="376"><span>Voice / Pan</span></button>
+        <button class="thumb" type="button" data-full="assets/shots/performance.jpg" data-caption="&lt;b&gt;Performance&lt;/b&gt;: split point, bend, detune and LFO options."><img src="assets/shots/performance-small.jpg" alt="UB-Xa D Editor: Performance" loading="lazy" width="900" height="376"><span>Performance</span></button>
+        <button class="thumb" type="button" data-full="assets/shots/envelopes.jpg" data-caption="&lt;b&gt;Envelope mods&lt;/b&gt;: delays, loops and the other envelope options."><img src="assets/shots/envelopes-small.jpg" alt="UB-Xa D Editor: Envelope mods" loading="lazy" width="900" height="376"><span>Envelope mods</span></button>
+        <button class="thumb" type="button" data-full="assets/shots/library.jpg" data-caption="&lt;b&gt;Library&lt;/b&gt;: sounds saved on your computer, in your own categories."><img src="assets/shots/library-small.jpg" alt="UB-Xa D Editor: Library" loading="lazy" width="900" height="376"><span>Library</span></button>
+        <button class="thumb" type="button" data-full="assets/shots/settings.jpg" data-caption="&lt;b&gt;Settings&lt;/b&gt;: the synth's global settings, MIDI port and keyboard."><img src="assets/shots/settings-small.jpg" alt="UB-Xa D Editor: Settings" loading="lazy" width="900" height="376"><span>Settings</span></button>
+        <button class="thumb" type="button" data-full="assets/shots/backup.jpg" data-caption="&lt;b&gt;Backup&lt;/b&gt;: save everything, and load a preset back from any backup."><img src="assets/shots/backup-small.jpg" alt="UB-Xa D Editor: Backup" loading="lazy" width="900" height="376"><span>Backup</span></button>
+      </div>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="wrap">
+      <h2>Install</h2>
+      <p class="sub">One installer gives you the app, the VST3 plugin and the Audio Unit. <a href="assets/Read-Me-First.pdf">Install guide (PDF)</a></p>
+      <ol class="steps">
+        <li><strong>Download</strong> and open the disk image, then run the installer. macOS asks you once to allow it in System Settings, Privacy &amp; Security; Read Me First shows how.</li>
+        <li><strong>Connect</strong> the UB-Xa D over USB and close SynthTribe. The editor picks the synth's port.</li>
+        <li><strong>Play.</strong> Load "UB-Xa D Editor" as a VST3 or Audio Unit instrument and pick your audio interface inputs in its SETTINGS. You can also use the app on its own.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="support" class="support">
+    <div class="wrap">
+      <span class="heart">♥</span>
+      <h2>Free, and kept that way by you</h2>
+      <p class="sub">The UB-Xa D Editor is freeware. If it saves you time at the synth, a donation helps keep it going.</p>
+      <a class="btn donate" href="https://ko-fi.com/dklaudio" target="_blank" rel="noopener">♥ Donate</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>© dklAudio · Freeware: free to use and to share. It must not be sold.</div>
+    <div>Not made by or affiliated with Behringer. UB-Xa is a trademark of its owner.<br>VST is a registered trademark of Steinberg Media Technologies GmbH.</div>
+  </div>
+</footer>
+
+<script>
+  // Play with sound. Browsers refuse sound until the visitor clicks, taps or presses a key, so then the
+  // video plays muted, shows a "Tap for sound" button, and turns the sound on at the first interaction.
+  (function () {
+    var v = document.getElementById("ad"), b = document.getElementById("sound");
+    var events = ["click", "keydown", "touchend"];
+    function sound() {
+      // Runs after the video's own controls have handled the same click.
+      setTimeout(function () { v.muted = false; v.volume = 1; v.play(); b.hidden = true; }, 0);
+      events.forEach(function (e) { removeEventListener(e, sound); });
+    }
+    v.addEventListener("volumechange", function () { if (!v.muted) b.hidden = true; });
+    // Played once: a later click elsewhere doesn't start it again.
+    v.addEventListener("ended", function () {
+      b.hidden = true;
+      events.forEach(function (e) { removeEventListener(e, sound); });
+    });
+    v.muted = false; v.volume = 1;
+    v.play().catch(function () {
+      v.muted = true; v.play(); b.hidden = false;
+      events.forEach(function (e) { addEventListener(e, sound); });
+    });
+  })();
+</script>
+<script>
+  (function () {
+    var stage = document.getElementById("stage"), caption = document.getElementById("stage-caption");
+    var thumbs = [].slice.call(document.querySelectorAll(".thumb"));
+    // Load the big pictures ahead, so switching is instant.
+    thumbs.forEach(function (t) { new Image().src = t.dataset.full; });
+    thumbs.forEach(function (thumb) {
+      thumb.addEventListener("click", function () {
+        if (thumb.getAttribute("aria-current") === "true") return;
+        thumbs.forEach(function (t) { t.removeAttribute("aria-current"); });
+        thumb.setAttribute("aria-current", "true");
+        stage.classList.add("fading");
+        var next = new Image();
+        next.onload = function () {
+          stage.src = thumb.dataset.full;
+          stage.alt = thumb.querySelector("img").alt;
+          caption.innerHTML = thumb.dataset.caption;
+          stage.classList.remove("fading");
+        };
+        next.src = thumb.dataset.full;
+      });
+    });
+  })();
+</script>
+</body>
+</html>
